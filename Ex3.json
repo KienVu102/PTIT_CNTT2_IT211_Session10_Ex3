@@ -1,0 +1,291 @@
+{
+	"info": {
+		"_postman_id": "a9a3b6f2-bf89-4e78-90ef-8e2b834bfa6c",
+		"name": "Rikkeistore - Warehouse & AOP Performance API",
+		"description": "Bộ Collection kiểm thử toàn diện các Endpoint của hệ thống Kho hàng Rikkeistore:\n- AOP @Around: Đo lường và in thời gian thực thi của InventoryService.\n- Phân cấp Log (INFO/WARN/ERROR).\n- Cắt Log tự động (Log Rotation) dung lượng 10MB.\n- JPA Optimize Update trực tiếp xuống DB.\n- Bẫy dữ liệu: IllegalArgumentException khi xuất lố hàng.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Khởi tạo dữ liệu ban đầu",
+			"item": [
+				{
+					"name": "1.1 Tạo sản phẩm Samsung Galaxy S24 (Tồn 10)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Samsung Galaxy S24\",\n    \"quantity\": 10,\n    \"sku\": \"SS-S24\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/products",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.2 Tạo sản phẩm iPhone 15 Pro (Tồn 3 - Dưới mức nguy hiểm)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"iPhone 15 Pro\",\n    \"quantity\": 3,\n    \"sku\": \"IP-15P\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/products",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"products"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1.3 Tạo thủ kho Nguyễn Văn A (Mã SK-001)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fullName\": \"Nguyễn Văn A\",\n    \"staffCode\": \"SK-001\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/keepers",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"keepers"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Nghiệp vụ Nhập kho & Xuất kho",
+			"item": [
+				{
+					"name": "2.1 Nhập kho Samsung S24 thêm 5 chiếc (Thành công - INFO Log)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sku\": \"SS-S24\",\n    \"quantity\": 5,\n    \"keeperId\": 1\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/inventory/import",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"inventory",
+								"import"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.2 Xuất kho Samsung S24 bớt 4 chiếc (Thành công - Update DB trực tiếp)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sku\": \"SS-S24\",\n    \"quantity\": 4,\n    \"keeperId\": 1\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/inventory/export",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"inventory",
+								"export"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.3 Bẫy dữ liệu - Xuất lố tồn kho (Thất bại - WARN Log & IllegalArgumentException)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sku\": \"SS-S24\",\n    \"quantity\": 500,\n    \"keeperId\": 1\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/inventory/export",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"inventory",
+								"export"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.4 Lỗi nghiệp vụ - SKU không tồn tại (Thất bại - WARN Log)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sku\": \"UNKNOWN-SKU\",\n    \"quantity\": 5,\n    \"keeperId\": 1\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/inventory/import",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"inventory",
+								"import"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2.5 Lỗi nghiệp vụ - Mã nhân viên kho không tồn tại (Thất bại - WARN Log)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sku\": \"SS-S24\",\n    \"quantity\": 2,\n    \"keeperId\": 999\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/inventory/import",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"inventory",
+								"import"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Kiểm kê kho (Low Stock Check)",
+			"item": [
+				{
+					"name": "3.1 Lấy danh sách sản phẩm tồn kho nguy hiểm (< 5)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/inventory/low-stock",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"inventory",
+								"low-stock"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
